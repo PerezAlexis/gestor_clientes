@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2 class="mb-3">Reparaciones</h2>
+
+  <!-- Formulario búsqueda -->
+  <form method="get" class="mb-3">
+    <div class="input-group">
+      <input type="text" name="q" class="form-control" placeholder="Buscar reparación..." value="{{ q }}">
+      <button class="btn btn-outline-secondary">Buscar</button>
+      <a href="{{ url_for('reparaciones') }}" class="btn btn-outline-danger">Limpiar</a>
+    </div>
+  </form>
+
+  <!-- Alta reparación -->
+  <form method="post" action="{{ url_for('add_reparacion') }}" class="row g-2 mb-4">
+    <div class="col-md-2">
+      <select name="cliente_id" class="form-select" required>
+        <option value="">Cliente</option>
+        {% for cliente in clientes %}
+          <option value="{{ cliente['id'] }}">{{ cliente['nombre'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col"><input type="text" name="equipo" class="form-control" placeholder="Equipo" required></div>
+    <div class="col"><input type="text" name="problema" class="form-control" placeholder="Problema" required></div>
+    <div class="col-md-2"><input type="text" name="estado" class="form-control" placeholder="Estado inicial" required></div>
+    <div class="col-md-2"><input type="date" name="fecha_ingreso" class="form-control" required></div>
+    <div class="col-md-2"><input type="date" name="fecha_entrega" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-primary">Agregar</button></div>
+  </form>
+
+  <!-- Tabla reparaciones -->
+  <table class="table table-striped table-hover">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th><th>Cliente</th><th>Equipo</th><th>Problema</th>
+        <th>Estado</th><th>Ingreso</th><th>Entrega</th><th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rep in reparaciones %}
+      <tr>
+        <td>{{ rep['id'] }}</td>
+        <td>{{ rep['nombre'] }}</td>
+        <td>{{ rep['equipo'] }}</td>
+        <td>{{ rep['problema'] }}</td>
+        <td>
+          <!-- Dropdown estado -->
+          <form method="post" action="{{ url_for('cambiar_estado_reparacion', id=rep['id']) }}">
+            <select name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
+              <option value="Recibido" {% if rep['estado'] == 'Recibido' %}selected{% endif %}>Recibido</option>
+              <option value="En reparación" {% if rep['estado'] == 'En reparación' %}selected{% endif %}>En reparación</option>
+              <option value="Esperando repuesto" {% if rep['estado'] == 'Esperando repuesto' %}selected{% endif %}>Esperando repuesto</option>
+              <option value="Listo para entregar" {% if rep['estado'] == 'Listo para entregar' %}selected{% endif %}>Listo para entregar</option>
+              <option value="Entregado" {% if rep['estado'] == 'Entregado' %}selected{% endif %}>Entregado</option>
+            </select>
+          </form>
+        </td>
+        <td>{{ rep['fecha_ingreso'] }}</td>
+        <td>{{ rep['fecha_entrega'] or '' }}</td>
+        <td>
+          <a href="{{ url_for('edit_reparacion', id=rep['id']) }}" class="btn btn-sm btn-warning">✏️</a>
+          <form method="post" action="{{ url_for('delete_reparacion', id=rep['id']) }}" style="display:inline;">
+            <button class="btn btn-sm btn-danger">❌</button>
+          </form>
+          {% if rep['estado'] != 'Entregado' %}
+          <form method="post" action="{{ url_for('terminar_reparacion', id=rep['id']) }}" style="display:inline;">
+            <button class="btn btn-sm btn-success">✅ Terminar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center">No hay reparaciones registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

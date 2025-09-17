@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="text-center mb-4">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo completo" class="logo-grande mb-3">
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+      <div class="card text-white bg-primary mb-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Clientes</h5>
+          <p class="card-text fs-4">{{ total_clientes }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-success mb-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Reparaciones</h5>
+          <p class="card-text fs-4">{{ total_reparaciones }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-dark bg-warning mb-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Pendientes</h5>
+          <p class="card-text fs-4">{{ pendientes }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-dark mb-3">
+        <div class="card-body text-center">
+          <h5 class="card-title">Entregadas</h5>
+          <p class="card-text fs-4">{{ entregadas }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

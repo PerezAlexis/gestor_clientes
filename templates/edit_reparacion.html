@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2 class="mb-4">Editar Reparación</h2>
+
+  <form method="post" class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label">Cliente</label>
+      <select name="cliente_id" class="form-select" required>
+        {% for cliente in clientes %}
+          <option value="{{ cliente['id'] }}" {% if cliente['id'] == reparacion['cliente_id'] %}selected{% endif %}>
+            {{ cliente['nombre'] }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Equipo</label>
+      <input type="text" name="equipo" class="form-control" value="{{ reparacion['equipo'] }}" required>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Problema</label>
+      <input type="text" name="problema" class="form-control" value="{{ reparacion['problema'] }}" required>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Estado</label>
+      <input type="text" name="estado" class="form-control" value="{{ reparacion['estado'] }}" required>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Fecha Ingreso</label>
+      <input type="date" name="fecha_ingreso" class="form-control" value="{{ reparacion['fecha_ingreso'] }}" required>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Fecha Entrega</label>
+      <input type="date" name="fecha_entrega" class="form-control" value="{{ reparacion['fecha_entrega'] }}">
+    </div>
+
+    <div class="col-12">
+      <button class="btn btn-success">💾 Guardar</button>
+      <a href="{{ url_for('reparaciones') }}" class="btn btn-secondary">↩ Volver</a>
+    </div>
+  </form>
+{% endblock %}
