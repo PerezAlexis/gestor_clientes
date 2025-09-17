@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h2 class="mb-4">Editar Reparación</h2>
+  <h2 class="mb-3">Editar Reparación</h2>
 
   <form method="post" class="row g-3">
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label">Cliente</label>
       <select name="cliente_id" class="form-select" required>
         {% for cliente in clientes %}
@@ -15,34 +15,65 @@
       </select>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label">Equipo</label>
       <input type="text" name="equipo" class="form-control" value="{{ reparacion['equipo'] }}" required>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label">Problema</label>
-      <input type="text" name="problema" class="form-control" value="{{ reparacion['problema'] }}" required>
+      <select id="problemaSelect" name="problema" class="form-select" required>
+        <option value="Carga" {% if reparacion['problema'] == 'Carga' %}selected{% endif %}>Carga</option>
+        <option value="Módulo" {% if reparacion['problema'] == 'Módulo' %}selected{% endif %}>Módulo</option>
+        <option value="Software" {% if reparacion['problema'] == 'Software' %}selected{% endif %}>Software</option>
+        <option value="Pantalla rota" {% if reparacion['problema'] == 'Pantalla rota' %}selected{% endif %}>Pantalla rota</option>
+        <option value="Batería" {% if reparacion['problema'] == 'Batería' %}selected{% endif %}>Batería</option>
+        <option value="Otro" {% if reparacion['problema'] not in ['Carga','Módulo','Software','Pantalla rota','Batería'] %}selected{% endif %}>Otro</option>
+      </select>
+
+      <!-- Input extra para "Otro" -->
+      <input type="text" id="otroProblema" name="otro_problema" class="form-control mt-2"
+             placeholder="Especifique el problema"
+             {% if reparacion['problema'] not in ['Carga','Módulo','Software','Pantalla rota','Batería'] %}
+               value="{{ reparacion['problema'] }}"
+             {% else %}
+               style="display:none;"
+             {% endif %}>
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-4">
       <label class="form-label">Estado</label>
       <input type="text" name="estado" class="form-control" value="{{ reparacion['estado'] }}" required>
     </div>
 
-    <div class="col-md-3">
-      <label class="form-label">Fecha Ingreso</label>
+    <div class="col-md-4">
+      <label class="form-label">Fecha de Ingreso</label>
       <input type="date" name="fecha_ingreso" class="form-control" value="{{ reparacion['fecha_ingreso'] }}" required>
     </div>
 
-    <div class="col-md-3">
-      <label class="form-label">Fecha Entrega</label>
-      <input type="date" name="fecha_entrega" class="form-control" value="{{ reparacion['fecha_entrega'] }}">
+    <div class="col-md-4">
+      <label class="form-label">Fecha de Entrega</label>
+      <input type="date" name="fecha_entrega" class="form-control" value="{{ reparacion['fecha_entrega'] or '' }}">
     </div>
 
-    <div class="col-12">
-      <button class="btn btn-success">💾 Guardar</button>
-      <a href="{{ url_for('reparaciones') }}" class="btn btn-secondary">↩ Volver</a>
+    <div class="col-12 text-end">
+      <button type="submit" class="btn btn-success">💾 Guardar cambios</button>
+      <a href="{{ url_for('reparaciones') }}" class="btn btn-secondary">Cancelar</a>
     </div>
   </form>
+
+  <script>
+    const selectProblema = document.getElementById("problemaSelect");
+    const inputOtro = document.getElementById("otroProblema");
+
+    selectProblema.addEventListener("change", function () {
+      if (this.value === "Otro") {
+        inputOtro.style.display = "block";
+        inputOtro.required = true;
+      } else {
+        inputOtro.style.display = "none";
+        inputOtro.required = false;
+      }
+    });
+  </script>
 {% endblock %}

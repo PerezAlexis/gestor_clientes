@@ -2,6 +2,11 @@ from flask import Flask, render_template, request, redirect, url_for, session
 import sqlite3
 import datetime
 from functools import wraps
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')  # usar backend sin GUI
+import matplotlib.pyplot as plt
+import os
 
 app = Flask(__name__)
 app.secret_key = "secreto123"  # 🔒 clave para sesiones
@@ -73,6 +78,13 @@ def login_required(f):
     return decorated_function
 
 # -----------------------
+# RUTA BASE → LOGIN
+# -----------------------
+@app.route('/')
+def home():
+    return redirect(url_for('login'))
+
+# -----------------------
 # LOGIN y LOGOUT
 # -----------------------
 @app.route('/login', methods=['GET', 'POST'])
@@ -100,9 +112,9 @@ def logout():
     return redirect(url_for('login'))
 
 # -----------------------
-# Dashboard
+# DASHBOARD
 # -----------------------
-@app.route('/')
+@app.route('/index')
 @login_required
 def index():
     conn = get_db_connection()
@@ -110,12 +122,44 @@ def index():
     total_reparaciones = conn.execute('SELECT COUNT(*) FROM reparaciones').fetchone()[0]
     pendientes = conn.execute("SELECT COUNT(*) FROM reparaciones WHERE estado != 'Entregado'").fetchone()[0]
     entregadas = conn.execute("SELECT COUNT(*) FROM reparaciones WHERE estado = 'Entregado'").fetchone()[0]
+
+    # --- Gráfico resumen ---
+    data = {
+        'Métrica': ['Clientes', 'Reparaciones', 'Pendientes', 'Entregadas'],
+        'Cantidad': [total_clientes, total_reparaciones, pendientes, entregadas]
+    }
+    df = pd.DataFrame(data)
+    img_path = os.path.join('static', 'grafico.png')
+    plt.figure(figsize=(6, 4))
+    plt.bar(df['Métrica'], df['Cantidad'], color=['blue', 'green', 'orange', 'black'])
+    plt.title("Resumen Taller")
+    plt.tight_layout()
+    plt.savefig(img_path)
+    plt.close()
+
+    # --- Gráfico problemas ---
+    df_problemas = pd.read_sql_query("SELECT problema FROM reparaciones", conn)
+    problema_chart = None
+    if not df_problemas.empty:
+        counts = df_problemas['problema'].value_counts()
+        plt.figure(figsize=(5, 5))
+        counts.plot(kind='pie', autopct='%1.1f%%', startangle=90, cmap="Set2")
+        plt.title("Problemas más comunes")
+        plt.ylabel("")
+        plt.tight_layout()
+        problema_chart = 'problemas.png'
+        plt.savefig(os.path.join('static', problema_chart))
+        plt.close()
+
     conn.close()
+
     return render_template('index.html',
                            total_clientes=total_clientes,
                            total_reparaciones=total_reparaciones,
                            pendientes=pendientes,
-                           entregadas=entregadas)
+                           entregadas=entregadas,
+                           grafico='grafico.png',
+                           problema_chart=problema_chart)
 
 # -----------------------
 # CRUD CLIENTES
